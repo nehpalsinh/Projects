@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | The Golden Spoon</title>
+    <link rel="stylesheet" href="login.css">
+    <style>
+        .profile-card {
+            margin: 0 auto;
+            max-width: 620px;
+            width: 100%;
+        }
+
+        .profile-detail {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+            display: grid;
+            gap: 12px;
+            grid-template-columns: 130px 1fr;
+            padding: 14px 0;
+        }
+
+        .profile-id {
+            font-weight: 700;
+        }
+
+        .profile-detail dt {
+            font-weight: 700;
+        }
+
+        .profile-detail dd {
+            overflow-wrap: anywhere;
+        }
+
+        .profile-empty {
+            text-align: center;
+            margin: 18px 0;
+        }
+
+        .profile-message {
+            min-height: 24px;
+            text-align: center;
+        }
+
+        .profile-actions {
+            display: grid;
+            gap: 12px;
+        }
+
+        .profile-main {
+            align-items: flex-start;
+            overflow-y: auto;
+            padding: 90px 20px 30px;
+        }
+
+        .tracking-section {
+            margin-top: 26px;
+        }
+
+        .tracking-section h2 {
+            font-size: 24px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .tracking-card {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            margin-top: 14px;
+            padding: 16px;
+        }
+
+        .tracking-card-header,
+        .tracking-card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 14px;
+            justify-content: space-between;
+        }
+
+        .tracking-card-header {
+            font-size: 17px;
+        }
+
+        .tracking-card-meta {
+            font-size: 13px;
+            margin-top: 8px;
+            opacity: 0.9;
+        }
+
+        .tracking-items {
+            margin: 12px 0;
+            padding-left: 20px;
+        }
+
+        .tracking-steps {
+            display: grid;
+            gap: 8px;
+            grid-template-columns: repeat(3, 1fr);
+            list-style: none;
+            margin-top: 14px;
+        }
+
+        .tracking-steps li {
+            border-top: 3px solid rgba(255, 255, 255, 0.3);
+            font-size: 12px;
+            padding-top: 6px;
+        }
+
+        .tracking-steps li.completed {
+            border-color: #73dfa5;
+            color: #b8ffd4;
+        }
+
+        .tracking-steps li.current {
+            border-color: #fca311;
+            color: #ffe0a6;
+            font-weight: 700;
+        }
+
+        .tracking-cancelled {
+            color: #ffc0b5;
+            font-weight: 700;
+            margin-top: 12px;
+        }
+
+        .tracking-message {
+            font-size: 14px;
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            .container1.profile-card {
+                padding: 24px 18px;
+            }
+
+            .tracking-steps {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="container">
+            <h1 class="logo">The Golden Spoon</h1>
+        </div>
+        <nav>
+            <div class="nav_list">
+                <ul>
+                    <li><a href="index.html">🏠 <i>Home</i></a></li>
+                    <li id="accountNav"><a href="login.html">🔐 <i>Login</i></a></li>
+                    <li><a href="menu.html">🍽️ <i>Menu</i></a></li>
+                    <li><a href="gallary.html">🖼️ <i>Gallery</i></a></li>
+                    <li><a href="Resevation.html">📅 <i>Reservation</i></a></li>
+                    <li><a href="contact.html">📞 <i>Contact Us</i></a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+    <main class="profile-main">
+        <section class="container1 profile-card">
+            <h1>My Profile</h1>
+            <p class="profile-id">ID: <strong id="profileId">Loading...</strong></p>
+            <dl id="profileDetails"></dl>
+            <p class="profile-empty" id="profileEmpty" hidden>No other profile details are saved for this account.</p>
+            <section class="tracking-section" id="orderTracking" aria-labelledby="trackingHeading" hidden>
+                <h2 id="trackingHeading">Your order tracking</h2>
+                <div id="trackingCards"></div>
+            </section>
+            <p class="tracking-message" id="trackingMessage" role="status"></p>
+            <div>
+                <p class="profile-message" id="profileMessage" role="status"></p>
+                <div class="profile-actions">
+                    <button type="button" class="button" id="logoutButton">Logout</button>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script>
+        const profileMessage = document.getElementById('profileMessage');
+        const profileDetails = document.getElementById('profileDetails');
+        const profileEmpty = document.getElementById('profileEmpty');
+        const orderTracking = document.getElementById('orderTracking');
+        const trackingCards = document.getElementById('trackingCards');
+        const trackingMessage = document.getElementById('trackingMessage');
+        async function sendProfileRequest(options = {}) {
+            const response = await fetch('login.php', {
+                method: 'POST',
+                body: options.body || JSON.stringify({ action: 'profile' }),
+                headers: options.body ? {} : { 'Content-Type': 'application/json' }
+            });
+            const result = await response.json();
+            if (response.status === 401) {
+                window.location.replace('login.html');
+                throw new Error('Please log in to view your profile.');
+            }
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Profile request failed');
+            }
+            return result;
+        }
+
+        function displayProfile(user) {
+            document.getElementById('profileId').textContent = user.username;
+            profileDetails.replaceChildren();
+            const details = [
+                ['Full name', user.full_name],
+                ['Email address', user.email],
+                ['Phone number', user.phone],
+                ['Address', user.address]
+            ].filter(([, value]) => typeof value === 'string' && value.trim() !== '');
+
+            details.forEach(([label, value]) => {
+                const row = document.createElement('div');
+                row.className = 'profile-detail';
+                const term = document.createElement('dt');
+                term.textContent = label;
+                const description = document.createElement('dd');
+                description.textContent = value;
+                row.append(term, description);
+                profileDetails.append(row);
+            });
+            profileEmpty.hidden = details.length > 0;
+        }
+
+        function renderTrackingOrders(orders) {
+            const confirmedOrders = orders.filter((order) => order.payment_status === 'paid' && order.order_status !== 'delivered');
+            trackingCards.replaceChildren();
+            trackingMessage.textContent = '';
+            orderTracking.hidden = confirmedOrders.length === 0;
+            if (!confirmedOrders.length) return;
+
+            const steps = [
+                ['pending', 'Order received'],
+                ['preparing', 'Preparing'],
+                ['ready', 'Ready'],
+                ['out_for_delivery', 'Out for delivery'],
+                ['delivered', 'Delivered']
+            ];
+            const stepIndex = {
+                pending: 0,
+                preparing: 1,
+                ready: 2,
+                out_for_delivery: 3,
+                delivered: 4
+            };
+
+            confirmedOrders.forEach((order) => {
+                const card = document.createElement('article');
+                card.className = 'tracking-card';
+                const header = document.createElement('div');
+                header.className = 'tracking-card-header';
+                const orderNumber = document.createElement('strong');
+                orderNumber.textContent = `Order #${order.id}`;
+                const status = document.createElement('span');
+                status.textContent = order.order_status === 'cancelled'
+                    ? 'Cancelled'
+                    : order.order_status.replaceAll('_', ' ');
+                header.append(orderNumber, status);
+                card.append(header);
+
+                const meta = document.createElement('div');
+                meta.className = 'tracking-card-meta';
+                const created = new Date(String(order.created_at).replace(' ', 'T'));
+                const placedAt = document.createElement('span');
+                placedAt.textContent = `Placed ${Number.isNaN(created.getTime()) ? '' : created.toLocaleString()}`;
+                const paid = document.createElement('span');
+                paid.textContent = `Payment confirmed · ${order.payment_method.toUpperCase()} · ₹${Number(order.total).toFixed(2)}`;
+                meta.append(placedAt, paid);
+                card.append(meta);
+
+                if (order.items.length) {
+                    const itemList = document.createElement('ul');
+                    itemList.className = 'tracking-items';
+                    order.items.forEach((item) => {
+                        const itemRow = document.createElement('li');
+                        itemRow.textContent = `${item.item_name} × ${item.quantity}`;
+                        itemList.append(itemRow);
+                    });
+                    card.append(itemList);
+                }
+
+                if (order.order_status === 'cancelled') {
+                    const cancelled = document.createElement('p');
+                    cancelled.className = 'tracking-cancelled';
+                    cancelled.textContent = 'This order was cancelled. Please contact the restaurant if you need help.';
+                    card.append(cancelled);
+                } else {
+                    const progress = document.createElement('ol');
+                    progress.className = 'tracking-steps';
+                    const currentStep = stepIndex[order.order_status] ?? 0;
+                    steps.forEach(([value, label], index) => {
+                        const step = document.createElement('li');
+                        step.textContent = label;
+                        if (index < currentStep) step.classList.add('completed');
+                        if (index === currentStep) {
+                            step.classList.add('current');
+                            step.setAttribute('aria-current', 'step');
+                        }
+                        progress.append(step);
+                    });
+                    card.append(progress);
+                }
+                trackingCards.append(card);
+            });
+        }
+
+        async function refreshOrderTracking() {
+            const result = await sendProfileRequest({ body: JSON.stringify({ action: 'orders' }) });
+            renderTrackingOrders(result.orders);
+        }
+
+        sendProfileRequest()
+            .then((result) => {
+                displayProfile(result.user);
+                refreshOrderTracking().catch((error) => {
+                    trackingMessage.textContent = error.message;
+                });
+                window.setInterval(() => {
+                    refreshOrderTracking().catch((error) => {
+                        trackingMessage.textContent = error.message;
+                    });
+                }, 5000);
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden) {
+                        refreshOrderTracking().catch((error) => {
+                            trackingMessage.textContent = error.message;
+                        });
+                    }
+                });
+            })
+            .catch((error) => {
+                if (error instanceof TypeError) {
+                    profileMessage.textContent = 'Could not connect to the server. Open this page through XAMPP.';
+                } else {
+                    profileMessage.textContent = error.message;
+                }
+            });
+
+        document.getElementById('logoutButton').addEventListener('click', async function () {
+            this.disabled = true;
+            try {
+                const response = await fetch('login.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'logout' })
+                });
+                const result = await response.json();
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || 'Logout failed');
+                }
+                window.location.replace('login.html');
+            } catch (error) {
+                profileMessage.textContent = error instanceof TypeError
+                    ? 'Could not connect to the server. Please try again.'
+                    : error.message;
+                this.disabled = false;
+            }
+        });
+    </script>
+    <script src="account-nav.js"></script>
+    <script src="chatbot-widget.js"></script>
+</body>
+
+</html>

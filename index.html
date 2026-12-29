@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Golden Spoon</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+        <div class="container">
+            <h1 class="logo">The Golden Spoon</h1>
+        </div>
+
+        <nav>
+            <div class="menu_icon">&#9776;</div>
+
+            <div class="nav_list">
+                <ul>
+                    <li><a href="#">🏠 <i>Home</i></a></li>
+                    <li id="accountNav"><a href="login.html">🔐 <i>Login</i></a></li>
+                    <li><a href="menu.html">🍽️ <i>Menu</i></a></li>
+                    <li><a href="gallary.html">🖼️ <i>Gallery</i></a></li>
+                    <li><a href="Resevation.html">📅 <i>Reservation</i></a> </li>
+                    <!-- <li><a href="#">⭐ <i>Our Story</i></a></li> -->
+                    <li><a href="contact.html">📞 <i>Contact Us</i></a> </li>
+
+                </ul>
+            </div>
+
+        </nav>
+
+    </header>
+    <!-- hero section -->
+    <div class="hero_content">
+        <h2>Welcome to our Restaurant</h2>
+        <p>We love to cook for you " eat herbs stay healthy"</p>
+        <form action="menu.html" method="GET" class="search_box" id="search-form" autocomplete="off">
+            <input id="search" name="search" type="text" placeholder="Search food" autocomplete="off"
+                spellcheck="false">
+            <button type="submit">Search</button>
+        </form>
+        <div class="search-popup hidden" id="search-popup">
+            <div class="popup-card">
+                <p id="popup-text">Item is not available</p>
+                <button id="popup-close" type="button">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- card section -->
+    <!-- <section class="recipes">
+        <h2>START WITH THE GARDEN OF EAT'N. ADD A LITTLE FLAVOUR.</h2>
+        <div class="recipe-container">
+            <div class="card">
+                <img src="img01.jpg" alt="#">
+                <h3>Pizza</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card">
+                <img src="img02.jpg" alt="#">
+                <h3>Mac & Cheese 3 ways</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card">
+                <img src="img03.jpg" alt="#">
+                <h3>Vegan Rosted Vegitable Bites</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card">
+                <img src="img04.jpg" alt="#">
+                <h3>Minestrone Soup with Basil Pesto</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card">
+                <img src="img05.jpg" alt="#">
+                <h3>Pesto Tortellini Salad</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card">
+                <img src="img06.jpg" alt="#">
+                <h3>Refried Bean Stuffed Pastry</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card">
+                <img src="img07.jpg" alt="#">
+                <h3>Ricotta Hot Dip </h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card">
+                <img src="img08.jpg" alt="#">
+                <h3>Raasted HArisaa Couliflower Stew </h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+        </div>
+    </section> -->
+    <footer>
+        <div>
+            <p>&copy;2026 This my Reandom website, Inc.</p>
+        </div>
+    </footer>
+    <script src="account-nav.js"></script>
+    <script>
+        const menuItems = {
+            'veg-pizza': 'veg-pizza',
+            'margharita': 'margharita',
+            'italian pizza': 'italian-pizza',
+            'penne': 'penne',
+            'macaroni': 'macaroni',
+            'fusilli': 'fusilli',
+            'rigatoni': 'rigatoni',
+            'aloo tikki burger': 'aloo-tikki-burger',
+            'veg burger': 'veg-burger',
+            'cheese sandwich': 'cheese-sandwich',
+            'paneer sandwich': 'paneer-sandwich',
+            'gujarati thali': 'gujarati-thali',
+            'rajasthani thali': 'rajasthani-thali',
+            'south indian thali': 'south-indian-thali',
+            'punjabi thali': 'punjabi-thali',
+            'pizza': 'pizza',
+            'pizza section': 'pizza',
+            'pasta': 'pasta',
+            'pasta section': 'pasta',
+            'burger': 'burger',
+            'burger section': 'burger',
+            'sandwich': 'burger',
+            'sandwich section': 'burger',
+            'burger and sandwich': 'burger',
+            'burger & sandwich': 'burger',
+            'thali': 'thali',
+            'thali section': 'thali'
+        };
+
+        const form = document.getElementById('search-form');
+        const input = document.getElementById('search');
+        const popup = document.getElementById('search-popup');
+        const popupText = document.getElementById('popup-text');
+        const popupClose = document.getElementById('popup-close');
+
+        function normalizeSearch(value) {
+            return value
+                .trim()
+                .toLowerCase()
+                .replace(/\s+/g, ' ')
+                .replace(/[^a-z0-9 &-]/g, '');
+        }
+
+        function showPopup(message) {
+            popupText.textContent = message;
+            popup.classList.remove('hidden');
+        }
+
+        function hidePopup() {
+            popup.classList.add('hidden');
+        }
+
+        popupClose.addEventListener('click', hidePopup);
+        popup.addEventListener('click', (event) => {
+            if (event.target === popup) {
+                hidePopup();
+            }
+        });
+
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const rawQuery = normalizeSearch(input.value);
+            if (!rawQuery) {
+                showPopup('Please enter a menu item name.');
+                return;
+            }
+
+            const matched = Object.entries(menuItems).find(([label]) => {
+                const normalizedLabel = normalizeSearch(label);
+                return normalizedLabel === rawQuery || rawQuery.includes(normalizedLabel) || normalizedLabel.includes(rawQuery);
+            });
+
+            if (matched) {
+                const anchor = matched[1];
+                window.location.href = `menu.html#${encodeURIComponent(anchor)}`;
+            } else {
+                showPopup('Item is not available');
+            }
+        });
+    </script>
+    <script src="chatbot-widget.js"></script>
+</body>
+
+</html>

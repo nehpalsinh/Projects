@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservation Page</title>
+    <link rel="stylesheet" href="Resevation.css">
+    <style>
+        main {
+            align-items: flex-start;
+            padding: 90px 20px 32px;
+        }
+
+        .container.reservation-layout {
+            align-items: start;
+            display: grid;
+            gap: 24px;
+            grid-template-columns: minmax(0, 520px);
+            height: auto;
+            justify-content: center;
+            padding: 0;
+            width: min(520px, 100%);
+        }
+
+        #reservationForm {
+            width: 100%;
+        }
+
+        .reservation-cards {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 10px;
+            color: #fff;
+            padding: 22px;
+        }
+
+        .reservation-cards h2 {
+            font-size: 25px;
+            margin-bottom: 8px;
+            text-align: left;
+        }
+
+        .reservation-card-message {
+            font-size: 14px;
+            line-height: 1.5;
+            min-height: 21px;
+        }
+
+        .reservation-card {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-top: 14px;
+            padding: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .reservation-card:hover {
+            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.15);
+            transform: translateY(-5px);
+        }
+
+        .reservation-card-header,
+        .reservation-card-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 14px;
+            justify-content: space-between;
+        }
+
+        .reservation-card-header {
+            align-items: center;
+            font-size: 17px;
+        }
+
+        .reservation-card-header strong {
+            color: #fca311;
+        }
+
+        .reservation-card-header span {
+            color: #666;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .reservation-card-details {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-top: 10px;
+        }
+
+        .reservation-card-request {
+            color: #666;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 800px) {
+            .container.reservation-layout {
+                grid-template-columns: minmax(0, 520px);
+            }
+        }
+
+        @media (max-width: 480px) {
+            main {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+
+            .container.reservation-layout {
+                width: 100%;
+            }
+
+            .reservation-cards {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="container">
+            <h1 class="logo">The Golden Spoon</h1>
+        </div>
+
+        <nav>
+            <div class="menu_icon"></div>
+
+            <div class="nav_list">
+                <ul>
+                    <li><a href="index.html">🏠 <i>Home</i></a></li>
+                    <li id="accountNav"><a href="login.html">🔐 <i>Login</i></a></li>
+                    <li><a href="menu.html">🍽️ <i>Menu</i></a></li>
+                    <li><a href="gallary.html">🖼️ <i>Gallery</i></a></li>
+                    <li><a href="Resevation.html">📅 <i>Reservation</i></a> </li>
+                    <!-- <li><a href="#">⭐ <i>Our Story</i></a></li> -->
+                    <li><a href="contact.html">📞 <i>Contact Us</i></a> </li>
+
+                </ul>
+            </div>
+
+        </nav>
+    </header>
+    <!-- main content -->
+
+
+    <main>
+        <div class="container reservation-layout">
+            <form id="reservationForm">
+                <h2>Resevation Details</h2>
+                <div class="input_box">
+                    <input type="text" id="name" placeholder="Your Name" required>
+                    <!-- <input type="text" id="S-name" placeholder="Last Name"> -->
+                </div>
+                <div class="input_box">
+                    <input type="email" id="email" placeholder="ex: myname@example.com" required>
+                </div>
+                <div class="input_box">
+                    <input type="tel" id="phone" placeholder="Your Phone Number" pattern="[0-9]{10}" required>
+                </div>
+                <div class="input_box">
+                    <input type="number" id="people" placeholder="How Many Member?" required>
+                </div>
+                <div class="input_box">
+                    <input type="date" id="date" aria-label="Reservation date" required>
+                </div>
+                <div class="input_box">
+                    <input type="time" id="time" placeholder="Time To You Visit " required>
+                </div>
+                <div class="input_box">
+                    <select name="Select Option" id="typeOfReserv" required>
+                        <option value="" disabled selected>Please Select</option>
+                        <option value="dinner">Dinner</option>
+                        <option value="birthday">Birthday</option>
+                        <option value="anniversary">Anniversary</option>
+                        <option value="private">private</option>
+                        <option value="wedding">Wedding Party</option>
+                        <option value="holiday">Holiday</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <!-- <div class="input_box">
+                    <textarea name="Requests" id="requests" rows="10" cols="22" placeholder="Any special Requests"></textarea>
+                </div> -->
+                <div class="input_box">
+                    <input type="text" id="requests" placeholder="Any special requests">
+                </div>
+                <button type="submit" class="button">Submit</button>
+
+            </form>
+            <section class="reservation-cards" id="myReservations" aria-labelledby="myReservationsHeading" hidden>
+                <h2 id="myReservationsHeading">Your reserved tables</h2>
+                <p class="reservation-card-message" id="reservationCardMessage" role="status"></p>
+                <div id="reservationCardList"></div>
+            </section>
+            <script>
+                const reservationDate = document.getElementById('date');
+                const today = new Date();
+                reservationDate.min = [
+                    today.getFullYear(),
+                    String(today.getMonth() + 1).padStart(2, '0'),
+                    String(today.getDate()).padStart(2, '0')
+                ].join('-');
+
+                const myReservations = document.getElementById('myReservations');
+                const reservationCardList = document.getElementById('reservationCardList');
+                const reservationCardMessage = document.getElementById('reservationCardMessage');
+
+                function renderReservationCards(reservations) {
+                    reservationCardList.replaceChildren();
+                    myReservations.hidden = false;
+                    if (!reservations.length) {
+                        reservationCardMessage.textContent = 'You have no upcoming reserved tables.';
+                        return;
+                    }
+
+                    reservationCardMessage.textContent = '';
+                    reservations.forEach((reservation) => {
+                        const card = document.createElement('article');
+                        card.className = 'reservation-card';
+                        const header = document.createElement('div');
+                        header.className = 'reservation-card-header';
+                        const occasion = document.createElement('strong');
+                        occasion.textContent = `${reservation.type[0].toUpperCase()}${reservation.type.slice(1)} reservation`;
+                        const status = document.createElement('span');
+                        status.textContent = reservation.status.charAt(0).toUpperCase() + reservation.status.slice(1);
+                        header.append(occasion, status);
+
+                        const details = document.createElement('div');
+                        details.className = 'reservation-card-details';
+                        const date = document.createElement('span');
+                        date.textContent = new Date(`${reservation.reservation_date}T00:00:00`).toLocaleDateString();
+                        const time = document.createElement('span');
+                        time.textContent = reservation.time.slice(0, 5);
+                        const guests = document.createElement('span');
+                        guests.textContent = `${reservation.members} guest${Number(reservation.members) === 1 ? '' : 's'}`;
+                        details.append(date, time, guests);
+                        card.append(header, details);
+
+                        if (reservation.requests) {
+                            const request = document.createElement('p');
+                            request.className = 'reservation-card-request';
+                            request.textContent = `Request: ${reservation.requests}`;
+                            card.append(request);
+                        }
+                        reservationCardList.append(card);
+                    });
+                }
+
+                async function loadMyReservations() {
+                    const response = await fetch('reservation.php', { cache: 'no-store' });
+                    const result = await response.json();
+                    if (response.status === 401) {
+                        myReservations.hidden = true;
+                        return;
+                    }
+                    if (!response.ok || !result.success) {
+                        throw new Error(result.message || 'Unable to load your reservations');
+                    }
+                    renderReservationCards(result.reservations);
+                }
+
+                loadMyReservations().catch((error) => {
+                    myReservations.hidden = false;
+                    reservationCardMessage.textContent = error.message;
+                });
+                window.setInterval(() => {
+                    loadMyReservations().catch((error) => {
+                        reservationCardMessage.textContent = error.message;
+                    });
+                }, 5000);
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden) {
+                        loadMyReservations().catch((error) => {
+                            reservationCardMessage.textContent = error.message;
+                        });
+                    }
+                });
+
+                document.getElementById('reservationForm').addEventListener('submit', async function (e) {
+                    e.preventDefault();
+                    const button = e.currentTarget.querySelector('button[type="submit"]');
+                    button.disabled = true;
+                    const data = {
+                        name: document.getElementById('name').value,
+                        email: document.getElementById('email').value,
+                        phone: document.getElementById('phone').value,
+                        members: document.getElementById('people').value,
+                        reservation_date: reservationDate.value,
+                        time: document.getElementById('time').value,
+                        type: document.getElementById('typeOfReserv').value,
+                        requests: document.getElementById('requests').value
+                    };
+                    try {
+                        const response = await fetch('reservation.php', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(data)
+                        });
+                        const result = await response.json();
+                        if (!response.ok || !result.success) throw new Error(result.message || 'Reservation failed');
+                        alert(result.message || 'Reservation sent');
+                        e.currentTarget.reset();
+                        loadMyReservations().catch((error) => {
+                            reservationCardMessage.textContent = error.message;
+                        });
+                    } catch (error) {
+                        if (window.location.protocol === 'file:') {
+                            alert('Open this page through XAMPP at http://localhost/Restaurant/Resevation.html. Do not open the HTML file directly.');
+                        } else if (error instanceof TypeError) {
+                            alert('Cannot reach the reservation server. Start Apache and MySQL in XAMPP, then open http://localhost/Restaurant/Resevation.html.');
+                        } else {
+                            alert(error.message);
+                        }
+                    } finally {
+                        button.disabled = false;
+                    }
+                });
+            </script>
+
+        </div>
+
+    </main>
+
+    <script src="account-nav.js"></script>
+    <script src="chatbot-widget.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | The Golden Spoon</title>
+    <style>
+        :root { --ink:#17211b; --muted:#68736c; --paper:#fffdf8; --line:#dbe3dc; --accent:#c64b2c; --green:#1f6f55; --soft:#edf2ea; }
+        * { box-sizing:border-box; margin:0; padding:0; }
+        body { background:var(--soft); color:var(--ink); font-family:Georgia,'Times New Roman',serif; }
+        button,input,select { font:inherit; }
+        header { align-items:center; background:var(--ink); color:#fff; display:flex; justify-content:space-between; padding:18px clamp(20px,5vw,70px); }
+        .brand { color:#f4b942; font-size:24px; font-weight:700; }
+        header a { color:#fff; text-decoration:none; } header a:hover { color:#f4b942; }
+        .layout { display:grid; grid-template-columns:220px 1fr; min-height:calc(100vh - 66px); }
+        aside { background:#fff; border-right:1px solid var(--line); padding:28px 14px; }
+        .side-title { color:var(--muted); font:700 12px Arial,sans-serif; letter-spacing:1.5px; margin:0 14px 14px; text-transform:uppercase; }
+        .nav-button { background:transparent; border:0; border-radius:4px; color:var(--ink); cursor:pointer; display:block; padding:13px 14px; text-align:left; width:100%; }
+        .nav-button:hover,.nav-button.active { background:var(--ink); color:#fff; } .logout { color:var(--accent); margin-top:34px; }
+        main { padding:38px clamp(20px,4vw,56px); } .eyebrow { color:var(--accent); font:700 12px Arial,sans-serif; letter-spacing:2px; text-transform:uppercase; }
+        h1 { font-size:clamp(34px,5vw,54px); margin:8px 0 28px; } h2 { font-size:21px; }
+        .stats { display:grid; gap:16px; grid-template-columns:repeat(4,1fr); margin-bottom:28px; }
+        .stat,.panel { background:var(--paper); border:1px solid var(--line); border-radius:7px; box-shadow:0 8px 24px rgba(23,33,27,.05); }
+        .stat { padding:20px; } .stat-label { color:var(--muted); font:700 12px Arial,sans-serif; text-transform:uppercase; } .stat-value { font-size:30px; margin-top:12px; } .stat-change { color:var(--green); font:13px Arial,sans-serif; margin-top:7px; }
+        .panel-header { align-items:center; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; padding:20px 22px; } .item-meta { color:var(--muted); font:12px Arial,sans-serif; }
+        .editor { display:grid; gap:22px; grid-template-columns:minmax(260px,1fr) minmax(260px,1fr); padding:22px; }
+        .form-box { background:#f1f5ef; border:1px solid var(--line); padding:18px; } label { color:var(--muted); display:block; font:700 12px Arial,sans-serif; margin-bottom:13px; } input,select { border:1px solid var(--line); border-radius:4px; display:block; margin-top:6px; padding:10px; width:100%; }
+        .category-row { display:flex; gap:8px; } .category-row input { flex:1; } button { background:var(--green); border:0; border-radius:4px; color:#fff; cursor:pointer; font:700 13px Arial,sans-serif; padding:10px 13px; } button:hover { background:var(--ink); }
+        .category-list,.item-list { list-style:none; } .category-list { margin:-4px 0 14px; } .category-list li,.item-list li { align-items:center; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; padding:10px 0; } .item-list li { gap:12px; } .item-actions { display:flex; flex-shrink:0; gap:8px; } .category-list button { background:transparent; color:var(--accent); padding:3px; } .remove { background:var(--accent); padding:7px 10px; } .message { color:var(--green); font:13px Arial,sans-serif; margin-top:12px; }
+        .dashboard-grid { display:grid; gap:20px; grid-template-columns:1.4fr .9fr; margin-bottom:20px; } .lower-panel { background:var(--paper); border:1px solid var(--line); border-radius:7px; overflow:hidden; } .panel-list { list-style:none; padding:8px 22px; } .panel-list li { align-items:center; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; padding:14px 0; } .panel-list li:last-child { border-bottom:0; } .order-list li { align-items:stretch; flex-direction:column; gap:10px; } .order-details { flex:1; } .order-items { color:var(--muted); font:13px/1.5 Arial,sans-serif; } .order-tracking-steps { display:grid; gap:6px; grid-template-columns:repeat(5,minmax(0,1fr)); list-style:none; } .order-tracking-steps button { background:#e8ede8; color:var(--muted); font:700 11px Arial,sans-serif; height:100%; line-height:1.35; padding:8px 5px; width:100%; } .order-tracking-steps button:hover:not(:disabled) { background:var(--ink); color:#fff; } .order-tracking-steps button.completed { background:#d9eee1; color:#17633c; } .order-tracking-steps button.current { background:var(--green); color:#fff; cursor:default; } .order-tracking-steps button:disabled { opacity:1; } .order-actions { display:flex; flex-wrap:wrap; gap:8px; } .cancel-order { background:#fce3dd; color:#96331d; padding:7px 10px; } .cancel-order:hover { background:var(--accent); color:#fff; } .confirm-payment { flex-shrink:0; padding:7px 10px; } .status { border-radius:18px; font:12px Arial,sans-serif; padding:6px 9px; } .ready { background:#e1f3e8; color:#17633c; } .preparing { background:#fff0ca; color:#8a5b00; } .pending { background:#fce3dd; color:#96331d; } .shortcut-grid { display:grid; gap:10px; grid-template-columns:repeat(2,1fr); padding:18px 22px; } .shortcut { background:#f1f5ef; border:1px solid var(--line); border-radius:4px; color:var(--ink); font:700 13px Arial,sans-serif; padding:12px; text-decoration:none; } .shortcut:hover { background:var(--ink); color:#fff; }
+        @media(max-width:800px) { .layout { grid-template-columns:1fr; } aside { border-bottom:1px solid var(--line); border-right:0; display:flex; gap:8px; overflow-x:auto; padding:10px; } .side-title { display:none; } .nav-button { min-width:max-content; width:auto; } .logout { margin-top:0; } .stats { grid-template-columns:repeat(2,1fr); } .editor,.dashboard-grid { grid-template-columns:1fr; } .order-tracking-steps { grid-template-columns:repeat(3,minmax(0,1fr)); } } @media(max-width:480px) { .stats { grid-template-columns:1fr; } .order-tracking-steps { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    </style>
+</head>
+<body style="display:none">
+    <header><div class="brand">The Golden Spoon</div><a href="index.html">View website &rarr;</a></header>
+    <div class="layout">
+        <aside><div class="side-title">Management</div><button class="nav-button active" data-target="overview">Dashboard</button><button class="nav-button" data-target="orders">Orders</button><button class="nav-button" data-target="menu-editor">Menu items</button><button class="nav-button" data-target="reservations">Reservations</button><button class="nav-button logout" id="logout">Log out</button></aside>
+        <main id="overview"><p class="eyebrow">Restaurant control room</p><h1>Admin Panel</h1>
+            <section class="stats">
+                <article class="stat"><p class="stat-label">Paid revenue today</p><p class="stat-value" id="revenueToday">—</p><p class="stat-change">Confirmed payments only</p></article>
+                <article class="stat"><p class="stat-label">Orders today</p><p class="stat-value" id="ordersToday">—</p><p class="stat-change">From saved orders</p></article>
+                <article class="stat"><p class="stat-label">Reservations today</p><p class="stat-value" id="reservationsToday">—</p><p class="stat-change">From reservation records</p></article>
+                <article class="stat"><p class="stat-label">Registered users</p><p class="stat-value" id="registeredUsers">—</p><p class="stat-change">Customer accounts</p></article>
+            </section>
+            <div class="dashboard-grid">
+                <section class="lower-panel" id="orders"><div class="panel-header"><h2>Recent orders</h2><span class="item-meta">Latest 8 · live refresh</span></div><ul class="panel-list order-list" id="orderList"><li>Loading orders...</li></ul></section>
+                <section class="lower-panel"><div class="panel-header"><h2>Popular items</h2><span class="item-meta">By ordered quantity</span></div><ul class="panel-list" id="popularItems"><li>Loading items...</li></ul></section>
+                <section class="lower-panel" id="reservations"><div class="panel-header"><h2>Recent reservations</h2><span class="item-meta">Latest 20</span></div><ul class="panel-list" id="reservationList"><li>Loading reservations...</li></ul></section>
+                <section class="lower-panel"><div class="panel-header"><h2>Website shortcuts</h2></div><div class="shortcut-grid"><a class="shortcut" href="menu.html">Menu</a><a class="shortcut" href="Resevation.html">Reservation</a><a class="shortcut" href="gallary.html">Gallery</a><a class="shortcut" href="contact.html">Contact</a></div></section>
+            </div>
+            <section class="panel" id="menu-editor"><div class="panel-header"><h2>Manage menu</h2><span class="item-meta">Changes appear for all website visitors</span></div><div class="editor"><form class="form-box" id="menuForm"><label>Item name<input id="itemName" required maxlength="150" placeholder="e.g. Masala Dosa"></label><label>Price (₹)<input id="itemPrice" type="number" min="0.01" max="1000000" step="0.01" required placeholder="8.50"></label><label>Category<select id="itemCategory" required></select></label><div class="category-row"><input id="newCategory" maxlength="100" placeholder="New category name"><button type="button" id="addCategory">Add category</button></div><ul class="category-list" id="categoryList"></ul><label>Image (optional)<input id="itemImage" type="file" accept="image/png,image/jpeg,image/gif,image/webp"></label><button type="submit">Add menu item</button><p class="message" id="message" role="status"></p></form><div><h3>Current items</h3><ul class="item-list" id="itemList"><li>Loading menu...</li></ul></div></div></section>
+        </main>
+    </div>
+    <script>
+        let csrfToken = '';
+        let menuState = { categories: [], items: [] };
+        const categorySelect = document.getElementById('itemCategory');
+        const categoryList = document.getElementById('categoryList');
+        const itemList = document.getElementById('itemList');
+        const message = document.getElementById('message');
+
+        async function api(action, options = {}) {
+            const response = await fetch(`admin-api.php?action=${encodeURIComponent(action)}`, {
+                cache: 'no-store',
+                ...options,
+                headers: {
+                    ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+                    ...(options.method && options.method !== 'GET' ? { 'X-CSRF-Token': csrfToken } : {}),
+                    ...(options.headers || {})
+                }
+            });
+            const result = await response.json();
+            if (response.status === 401) {
+                window.location.replace('admin-login.html');
+                throw new Error('Admin session expired. Please sign in again.');
+            }
+            if (!response.ok || !result.success) throw new Error(result.message || 'Admin request failed');
+            return result;
+        }
+
+        function requestOptions(method, payload) {
+            return { method, body: JSON.stringify(payload) };
+        }
+
+        function makeButton(label, className, handler) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = label;
+            if (className) button.className = className;
+            button.addEventListener('click', handler);
+            return button;
+        }
+
+        function renderMenu() {
+            categorySelect.replaceChildren();
+            menuState.categories.forEach((category) => categorySelect.add(new Option(category.name, category.id)));
+            categoryList.replaceChildren();
+            menuState.categories.filter((category) => Number(category.is_custom) === 1).forEach((category) => {
+                const row = document.createElement('li');
+                row.append(document.createTextNode(category.name));
+                row.append(makeButton('Remove', 'remove', async () => {
+                    try {
+                        await api('menu-category', requestOptions('DELETE', { id: category.id }));
+                        await loadMenu();
+                        message.textContent = 'Category removed.';
+                    } catch (error) {
+                        message.textContent = error.message;
+                    }
+                }));
+                categoryList.append(row);
+            });
+
+            itemList.replaceChildren();
+            const availableItems = menuState.items.filter((item) => Number(item.is_available) === 1);
+            if (!availableItems.length) {
+                const row = document.createElement('li');
+                row.textContent = 'No available menu items.';
+                itemList.append(row);
+                return;
+            }
+            availableItems.forEach((item) => {
+                const row = document.createElement('li');
+                const details = document.createElement('span');
+                details.textContent = `${item.name} — ₹${Number(item.price).toFixed(2)}`;
+                row.append(details);
+                const actions = document.createElement('div');
+                actions.className = 'item-actions';
+                actions.append(makeButton('Edit', '', async () => {
+                    const name = window.prompt('Menu item name:', item.name);
+                    if (name === null) return;
+                    const price = window.prompt('Price (₹):', Number(item.price).toFixed(2));
+                    if (price === null) return;
+                    try {
+                        await api('menu-item', requestOptions('PATCH', { id: item.id, name: name.trim(), price: Number(price) }));
+                        await loadMenu();
+                        message.textContent = 'Menu item updated.';
+                    } catch (error) {
+                        message.textContent = error.message;
+                    }
+                }));
+                actions.append(makeButton('Remove', 'remove', async () => {
+                    try {
+                        await api('menu-item', requestOptions('DELETE', { id: item.id }));
+                        await loadMenu();
+                        message.textContent = 'Menu item removed from the public menu.';
+                    } catch (error) {
+                        message.textContent = error.message;
+                    }
+                }));
+                row.append(actions);
+                itemList.append(row);
+            });
+        }
+
+        async function loadMenu() {
+            menuState = await api('menu');
+            renderMenu();
+        }
+
+        function renderReservations(reservations) {
+            const list = document.getElementById('reservationList');
+            list.replaceChildren();
+            if (!reservations.length) {
+                const row = document.createElement('li');
+                row.textContent = 'No reservations yet.';
+                list.append(row);
+                return;
+            }
+            reservations.forEach((reservation) => {
+                const row = document.createElement('li');
+                const details = document.createElement('span');
+                const date = reservation.created_at
+                    ? new Date(reservation.created_at.replace(' ', 'T')).toLocaleString()
+                    : 'Recently';
+                const reservationDate = reservation.reservation_date
+                    ? new Date(`${reservation.reservation_date}T00:00:00`).toLocaleDateString()
+                    : 'Date not provided';
+                details.textContent = `${reservation.name} — ${reservation.members} guests, ${reservationDate}, ${reservation.time}, ${date}`;
+                const status = document.createElement('select');
+                status.setAttribute('aria-label', `Status for reservation by ${reservation.name}`);
+                ['pending', 'confirmed', 'cancelled'].forEach((value) => status.add(new Option(value, value)));
+                status.value = reservation.status || 'pending';
+                status.addEventListener('change', async () => {
+                    status.disabled = true;
+                    try {
+                        await api('reservation-status', requestOptions('POST', { id: reservation.id, status: status.value }));
+                        await loadDashboard();
+                    } catch (error) {
+                        status.value = reservation.status || 'pending';
+                        message.textContent = error.message;
+                    } finally {
+                        status.disabled = false;
+                    }
+                });
+                row.append(details, status);
+                list.append(row);
+            });
+        }
+
+        async function updateOrderStatus(order, status, controls) {
+            controls.forEach((control) => { control.disabled = true; });
+            try {
+                const result = await api('order-status', requestOptions('POST', { id: order.id, status }));
+                await loadDashboard();
+                message.textContent = `Order #${order.id}: ${result.message}.`;
+            } catch (error) {
+                controls.forEach((control) => { control.disabled = false; });
+                message.textContent = error.message;
+            }
+        }
+
+        function renderOrders(orders) {
+            const list = document.getElementById('orderList');
+            list.replaceChildren();
+            if (!orders.length) {
+                const row = document.createElement('li');
+                row.textContent = 'No orders have been recorded yet.';
+                list.append(row);
+                return;
+            }
+            orders.forEach((order) => {
+                const row = document.createElement('li');
+                const details = document.createElement('span');
+                details.className = 'order-details';
+                details.textContent = `#${order.id} — ${order.customer_name}, ₹${Number(order.total).toFixed(2)} (${order.payment_status}; ${order.order_status})`;
+                row.append(details);
+                const items = document.createElement('span');
+                items.className = 'order-items';
+                items.textContent = `Items: ${order.items.map((item) => `${item.item_name} × ${item.quantity}`).join(', ') || 'No item details'}`;
+                row.append(items);
+                const trackingSteps = document.createElement('ol');
+                trackingSteps.className = 'order-tracking-steps';
+                trackingSteps.setAttribute('aria-label', `Tracking status for order ${order.id}`);
+                const steps = [
+                    ['pending', 'Order received'],
+                    ['preparing', 'Preparing'],
+                    ['ready', 'Ready'],
+                    ['out_for_delivery', 'Out for delivery'],
+                    ['delivered', 'Delivered']
+                ];
+                const currentStep = steps.findIndex(([value]) => value === order.order_status);
+                const trackingButtons = [];
+                steps.forEach(([value, label], index) => {
+                    const step = document.createElement('li');
+                    const stepButton = makeButton(`${index + 1}. ${label}`, '', () => {
+                        updateOrderStatus(order, value, trackingButtons);
+                    });
+                    if (index < currentStep) stepButton.classList.add('completed');
+                    if (index === currentStep) {
+                        stepButton.classList.add('current');
+                        stepButton.disabled = true;
+                        stepButton.setAttribute('aria-current', 'step');
+                    }
+                    trackingButtons.push(stepButton);
+                    step.append(stepButton);
+                    trackingSteps.append(step);
+                });
+                row.append(trackingSteps);
+                const orderActions = document.createElement('div');
+                orderActions.className = 'order-actions';
+                if (order.order_status !== 'delivered' && order.order_status !== 'cancelled') {
+                    orderActions.append(makeButton('Cancel order', 'cancel-order', () => {
+                        updateOrderStatus(order, 'cancelled', [...trackingButtons, ...orderActions.querySelectorAll('button')]);
+                    }));
+                }
+                if (order.payment_status === 'unverified' || order.payment_status === 'due_on_delivery') {
+                    const confirmButton = makeButton('Confirm payment', 'confirm-payment', async () => {
+                        confirmButton.disabled = true;
+                        try {
+                            const result = await api('confirm-payment', requestOptions('POST', { id: order.id }));
+                            await loadDashboard();
+                            message.textContent = `Order #${order.id}: ${result.message}.`;
+                        } catch (error) {
+                            confirmButton.disabled = false;
+                            message.textContent = error.message;
+                        }
+                    });
+                    confirmButton.setAttribute('aria-label', `Confirm payment for order ${order.id}`);
+                    orderActions.append(confirmButton);
+                }
+                if (orderActions.childElementCount) row.append(orderActions);
+                list.append(row);
+            });
+        }
+
+        function renderPopularItems(items) {
+            const list = document.getElementById('popularItems');
+            list.replaceChildren();
+            if (!items.length) {
+                const row = document.createElement('li');
+                row.textContent = 'No order item data yet.';
+                list.append(row);
+                return;
+            }
+            items.forEach((item) => {
+                const row = document.createElement('li');
+                row.textContent = `${item.name} — ${item.orders_count} ordered`;
+                list.append(row);
+            });
+        }
+
+        async function loadDashboard() {
+            const data = await api('dashboard');
+            document.getElementById('revenueToday').textContent = `₹${Number(data.stats.revenue_today).toFixed(2)}`;
+            document.getElementById('ordersToday').textContent = data.stats.orders_today;
+            document.getElementById('reservationsToday').textContent = data.stats.reservations_today;
+            document.getElementById('registeredUsers').textContent = data.stats.registered_users;
+            renderOrders(data.orders);
+            renderPopularItems(data.popular_items);
+            renderReservations(data.reservations);
+        }
+
+        document.querySelectorAll('.nav-button[data-target]').forEach((button) => button.addEventListener('click', () => {
+            document.querySelectorAll('.nav-button').forEach((item) => item.classList.remove('active'));
+            button.classList.add('active');
+            document.getElementById(button.dataset.target).scrollIntoView({ behavior: 'smooth' });
+        }));
+
+        document.getElementById('logout').addEventListener('click', async () => {
+            try {
+                await api('logout', requestOptions('POST', {}));
+                window.location.replace('admin-login.html');
+            } catch (error) {
+                message.textContent = error.message;
+            }
+        });
+
+        document.getElementById('addCategory').addEventListener('click', async () => {
+            const input = document.getElementById('newCategory');
+            if (!input.value.trim()) return;
+            try {
+                await api('menu-category', requestOptions('POST', { name: input.value.trim() }));
+                input.value = '';
+                await loadMenu();
+                message.textContent = 'Category added.';
+            } catch (error) {
+                message.textContent = error.message;
+            }
+        });
+
+        document.getElementById('menuForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const imageFile = document.getElementById('itemImage').files[0];
+            if (imageFile && imageFile.size > 3 * 1024 * 1024) {
+                message.textContent = 'Choose an image smaller than 3 MB.';
+                return;
+            }
+            try {
+                const image = imageFile ? await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = () => reject(new Error('Unable to read the selected image.'));
+                    reader.readAsDataURL(imageFile);
+                }) : '';
+                await api('menu-item', requestOptions('POST', {
+                    name: document.getElementById('itemName').value.trim(),
+                    price: Number(document.getElementById('itemPrice').value),
+                    category_id: categorySelect.value,
+                    image
+                }));
+                form.reset();
+                await loadMenu();
+                message.textContent = 'Menu item added.';
+            } catch (error) {
+                message.textContent = error.message;
+            }
+        });
+
+        async function initializeAdmin() {
+            try {
+                const status = await api('status');
+                csrfToken = status.csrf_token;
+                document.body.style.display = '';
+                await Promise.all([loadDashboard(), loadMenu()]);
+                window.setInterval(() => {
+                    loadDashboard().catch((error) => {
+                        console.error('Dashboard refresh failed:', error);
+                        message.textContent = error.message;
+                    });
+                }, 10000);
+            } catch (error) {
+                if (!window.location.pathname.endsWith('admin-login.html')) {
+                    window.location.replace('admin-login.html');
+                }
+            }
+        }
+
+        initializeAdmin();
+    </script>
+    <script src="chatbot-widget.js"></script>
+</body>
+</html>

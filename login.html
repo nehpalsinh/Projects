@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Page</title>
+    <link rel="stylesheet" href="login.css">
+</head>
+
+<body>
+    <!-- header section -->
+    <header>
+        <div class="container">
+            <h1 class="logo">The Golden Spoon</h1>
+        </div>
+
+        <!-- navbar section -->
+        <nav>
+            <div class="menu_icon"></div>
+
+            <div class="nav_list">
+                <ul>
+                    <li><a href="index.html">🏠 <i>Home</i></a></li>
+                    <li id="accountNav"><a href="login.html">🔐 <i>Login</i></a></li>
+                    <li><a href="menu.html">🍽️ <i>Menu</i></a></li>
+                    <li><a href="gallary.html">🖼️ <i>Gallery</i></a></li>
+                    <li><a href="Resevation.html">📅 <i>Reservation</i></a> </li>
+                    <!-- <li><a href="#">⭐ <i>Our Story</i></a></li> -->
+                    <li><a href="contact.html">📞 <i>Contact Us</i></a> </li>
+
+                </ul>
+            </div>
+
+        </nav>
+
+    </header>
+    <!-- <img src="image.png" alt=""> -->
+    <!-- main section -->
+    <main>
+        <div class="container1">
+            <form id="loginForm">
+                <h1> Login </h1>
+
+                <div class="input_box">
+                    <input type="text" id="username" placeholder="ID" autocomplete="username" required>
+
+                </div>
+                <div class="input_box">
+                    <input type="password" id="password" placeholder="Password" autocomplete="current-password" required>
+
+                </div>
+
+                <button type="submit" class="button" id="login">Login</button>
+                <p style="text-align: center; font-size: large;">or</p>
+                <a class="button" href="signup.html"
+                    style="background-color: transparent; border: 1px solid #e07d9e; display: flex; align-items: center; justify-content: center; text-decoration: none;">Sign in / Create account</a>
+                <button type="button" class="button admin-login-button"
+                    onclick="window.location.href='admin-login.html'">Admin Login</button>
+            </form>
+            <script>
+                const loginForm = document.getElementById('loginForm');
+
+                async function sendAuthRequest(data) {
+                    const response = await fetch('login.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                    const result = await response.json();
+                    if (!response.ok || !result.success) {
+                        throw new Error(result.message || 'Request failed');
+                    }
+                    return result;
+                }
+
+                loginForm.addEventListener('submit', async function (event) {
+                    event.preventDefault();
+                    const button = loginForm.querySelector('button[type="submit"]');
+                    button.disabled = true;
+                    try {
+                        const result = await sendAuthRequest({
+                            action: 'login',
+                            username: document.getElementById('username').value,
+                            password: document.getElementById('password').value
+                        });
+                        alert(result.message);
+                        const returnPage = new URLSearchParams(window.location.search).get('return');
+                        window.location.href = ['payment.html', 'menu.html'].includes(returnPage) ? returnPage : 'profile.html';
+                    } catch (error) {
+                        alert(error instanceof TypeError ? 'Unable to connect to the server. Open this page through XAMPP.' : error.message);
+                    } finally {
+                        button.disabled = false;
+                    }
+                });
+
+                sendAuthRequest({ action: 'status' })
+                    .then((result) => {
+                        if (result.logged_in) {
+                            const returnPage = new URLSearchParams(window.location.search).get('return');
+                            window.location.replace(['payment.html', 'menu.html'].includes(returnPage) ? returnPage : 'profile.html');
+                        }
+                    })
+                    .catch((error) => {
+                        console.error('Unable to check login status:', error);
+                    });
+            </script>
+
+        </div>
+    </main>
+
+
+    <script src="account-nav.js"></script>
+    <script src="chatbot-widget.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment | The Golden Spoon</title>
+    <link rel="stylesheet" href="payment.css">
+</head>
+<body>
+    <header>
+        <div class="brand">The Golden Spoon</div>
+        <nav>
+            <a href="index.html">Home</a>
+            <a id="accountNav" href="login.html">Login</a>
+            <a href="menu.html">Menu</a>
+            <a href="contact.html">Contact</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="payment-layout">
+            <div class="intro">
+                <p class="eyebrow">The Golden Spoon</p>
+                <h1>Complete your order</h1>
+                <p>Enter your details, scan the restaurant's UPI QR code, and submit your order.</p>
+                <a class="back-link" href="menu.html">&larr; Back to menu</a>
+            </div>
+
+            <form class="payment-form" id="paymentForm">
+                <div class="order-total">
+                    <span>Amount to pay</span>
+                    <strong id="orderTotal">₹0.00</strong>
+                </div>
+                <ul class="order-items" id="orderItems" aria-label="Items in your order"></ul>
+
+                <h2>Customer details</h2>
+                <p class="secure-note">Name, phone, and address are filled from your signed-in profile.</p>
+                <div class="field-grid">
+                    <label>Full name
+                        <input type="text" id="customerName" required autocomplete="name" placeholder="Your name" readonly>
+                    </label>
+                    <label>Phone number
+                        <input type="tel" id="phone" required pattern="[0-9]{10}" inputmode="numeric" autocomplete="tel" placeholder="10 digit number" readonly>
+                    </label>
+                </div>
+                <label>Email address
+                    <input type="email" id="email" required autocomplete="email" placeholder="you@example.com">
+                </label>
+                <label>Delivery address
+                    <textarea id="address" required rows="3" autocomplete="street-address" placeholder="House number, street and area" readonly></textarea>
+                </label>
+
+                <h2>Payment method</h2>
+                <div class="payment-methods" role="group" aria-label="Choose a payment method">
+                    <label class="payment-method">
+                        <input type="radio" name="paymentMethod" value="upi" checked>
+                        Pay with UPI
+                    </label>
+                    <label class="payment-method">
+                        <input type="radio" name="paymentMethod" value="cash">
+                        Cash on delivery
+                    </label>
+                </div>
+                <div class="upi-payment" id="upiPayment">
+                    <p>Scan this QR code with your UPI app and enter the amount shown above.</p>
+                    <img class="upi-qr" src="QR.jpeg"
+                        alt="Restaurant UPI payment QR code">
+                    <p class="upi-note">QR payments are verified manually by the restaurant. Once the admin confirms payment, your order tracking will appear in your profile.</p>
+                </div>
+                <p class="cash-note" id="cashNote" hidden>Pay the order total in cash when your order is delivered.</p>
+
+                <button class="pay-submit" type="submit"><span id="submitLabel">I have paid</span> <span id="buttonTotal">₹0.00</span></button>
+                <p class="secure-note" id="secureNote">Submitting this form does not confirm or process a payment.</p>
+                <div class="success-message" id="successMessage" role="status" hidden></div>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        let checkoutOrder = null;
+        try {
+            checkoutOrder = JSON.parse(sessionStorage.getItem('goldenSpoonOrder') || 'null');
+        } catch (error) {
+            console.error('Unable to read checkout cart:', error);
+        }
+        const requestedTotal = Number(params.get('total'));
+        const itemsTotal = Array.isArray(checkoutOrder?.items)
+            ? checkoutOrder.items.reduce((sum, item) => sum + Number(item.unit_price) * Number(item.quantity), 0)
+            : 0;
+        const hasValidTotal = Number.isFinite(requestedTotal)
+            && requestedTotal > 0
+            && Array.isArray(checkoutOrder?.items)
+            && checkoutOrder.items.length > 0
+            && Math.abs(itemsTotal - requestedTotal) < 0.01;
+        const total = hasValidTotal ? requestedTotal : 0;
+        const formattedTotal = `₹${total.toFixed(2)}`;
+        const orderTotal = document.getElementById('orderTotal');
+        const buttonTotal = document.getElementById('buttonTotal');
+        const paymentForm = document.getElementById('paymentForm');
+        const upiPayment = document.getElementById('upiPayment');
+        const cashNote = document.getElementById('cashNote');
+        const submitLabel = document.getElementById('submitLabel');
+        const secureNote = document.getElementById('secureNote');
+        const orderItems = document.getElementById('orderItems');
+        orderTotal.textContent = formattedTotal;
+        buttonTotal.textContent = formattedTotal;
+        if (hasValidTotal) {
+            checkoutOrder.items.forEach((item) => {
+                const row = document.createElement('li');
+                row.textContent = `${item.name} × ${item.quantity} — ₹${(Number(item.unit_price) * Number(item.quantity)).toFixed(2)}`;
+                orderItems.appendChild(row);
+            });
+        }
+
+        const submitButton = paymentForm.querySelector('.pay-submit');
+        const successMessage = document.getElementById('successMessage');
+        submitButton.disabled = true;
+        const selectedMethod = () => paymentForm.querySelector('input[name="paymentMethod"]:checked').value;
+        const updatePaymentMethod = () => {
+            const isCash = selectedMethod() === 'cash';
+            upiPayment.hidden = isCash;
+            cashNote.hidden = !isCash;
+            submitLabel.textContent = isCash ? 'Place order' : 'I have paid';
+            secureNote.textContent = isCash
+                ? 'Payment is due in cash when your order is delivered.'
+                : 'Submitting this form does not confirm or process a payment.';
+        };
+        paymentForm.querySelectorAll('input[name="paymentMethod"]').forEach((method) => {
+            method.addEventListener('change', updatePaymentMethod);
+        });
+        if (!hasValidTotal) {
+            successMessage.textContent = 'Your order total is missing or invalid. Please return to the menu and add items to your cart.';
+            successMessage.hidden = false;
+        }
+
+        fetch('login.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'profile' })
+        })
+            .then(async (response) => {
+                const result = await response.json();
+                if (response.status === 401) {
+                    window.location.replace('login.html?return=payment.html');
+                    return null;
+                }
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || 'Unable to load your profile');
+                }
+                return result.user;
+            })
+            .then((user) => {
+                if (!user) return;
+                document.getElementById('customerName').value = user.full_name || '';
+                document.getElementById('phone').value = user.phone || '';
+                document.getElementById('email').value = user.email || '';
+                document.getElementById('address').value = user.address || '';
+                document.getElementById('email').readOnly = Boolean(user.email);
+                if (hasValidTotal) submitButton.disabled = false;
+            })
+            .catch((error) => {
+                console.error('Unable to load the signed-in customer profile:', error);
+                successMessage.textContent = 'Unable to verify your login or load your saved customer details. Please log in again.';
+                successMessage.hidden = false;
+                window.location.replace('login.html?return=payment.html');
+            });
+
+        paymentForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (!hasValidTotal || submitButton.disabled) {
+                return;
+            }
+
+            submitButton.disabled = true;
+            successMessage.textContent = 'Saving your order...';
+            successMessage.hidden = false;
+
+            try {
+                const response = await fetch('payment.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        customer: {
+                            email: document.getElementById('email').value.trim()
+                        },
+                        payment_method: selectedMethod(),
+                        total,
+                        items: checkoutOrder.items
+                    })
+                });
+                const result = await response.json();
+                if (response.status === 401) {
+                    window.location.replace('login.html?return=payment.html');
+                    return;
+                }
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || 'Unable to save your order.');
+                }
+                successMessage.textContent = selectedMethod() === 'cash'
+                    ? `Order #${result.order_id} saved for ${formattedTotal}. Please pay in cash when it is delivered. Tracking will appear in your profile after the admin confirms payment.`
+                    : `Order #${result.order_id} saved for ${formattedTotal}. The restaurant must confirm your QR payment; tracking will appear in your profile after confirmation.`;
+                sessionStorage.removeItem('goldenSpoonOrder');
+            } catch (error) {
+                console.error('Order submission failed:', error);
+                successMessage.textContent = `${error.message} Please try again.`;
+                submitButton.disabled = false;
+            }
+        });
+    </script>
+    <script src="account-nav.js"></script>
+    <script src="chatbot-widget.js"></script>
+</body>
+</html>

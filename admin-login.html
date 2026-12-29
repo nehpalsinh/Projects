@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | The Golden Spoon</title>
+    <link rel="stylesheet" href="login.css">
+    <style>
+        .admin-badge {
+            color: #fca311;
+            font-size: 14px;
+            letter-spacing: 1px;
+            margin: -18px 0 24px;
+            text-align: center;
+            text-transform: uppercase;
+        }
+        .login-message {
+            display: none;
+            color: #ffd7d0;
+            font-size: 14px;
+            margin: 14px 0;
+            text-align: center;
+        }
+        .login-message.visible { display: block; }
+        .back-link {
+            color: white;
+            display: block;
+            margin-top: 18px;
+            text-align: center;
+            text-decoration: none;
+        }
+        .back-link:hover { color: #fca311; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1 class="logo">The Golden Spoon</h1>
+        </div>
+        <nav>
+            <div class="nav_list">
+                <ul>
+                    <li><a href="index.html">🏠 <i>Home</i></a></li>
+                    <li><a href="menu.html">🍽️ <i>Menu</i></a></li>
+                    <li id="accountNav"><a href="login.html">🔐 <i>Login</i></a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <div class="container1">
+            <form id="adminLoginForm">
+                <h1>Admin Login</h1>
+                <p class="admin-badge"></p>
+                <div class="input_box">
+                    <input type="text" id="adminUsername" placeholder="Admin Username" required autocomplete="username">
+                </div>
+                <div class="input_box">
+                    <input type="password" id="adminPassword" placeholder="Admin Password" required autocomplete="current-password">
+                </div>
+                <p class="login-message" id="loginMessage" role="alert"></p>
+                <button type="submit" class="button">Enter Admin Panel</button>
+                <a class="back-link" href="login.html">Back to customer login</a>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        document.getElementById('adminLoginForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const message = document.getElementById('loginMessage');
+            const button = event.currentTarget.querySelector('button');
+            button.disabled = true;
+            message.classList.remove('visible');
+            try {
+                const username = document.getElementById('adminUsername').value.trim();
+                const password = document.getElementById('adminPassword').value;
+                if (window.location.protocol === 'file:') {
+                    throw new Error('Open this page through XAMPP, not as a local file.');
+                }
+
+                const response = await fetch('admin-api.php?action=login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.message || 'Admin sign-in failed');
+                }
+                window.location.replace('admin.html');
+            } catch (error) {
+                message.textContent = error instanceof TypeError
+                    ? 'Unable to connect to the server. Please start the website server and try again.'
+                    : (error.message || 'Unable to connect to the server.');
+                message.classList.add('visible');
+                button.disabled = false;
+            }
+        });
+
+    </script>
+    <script src="account-nav.js"></script>
+    <script src="chatbot-widget.js"></script>
+</body>
+</html>

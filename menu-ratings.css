@@ -1,0 +1,43 @@
+.menu-rating {
+    align-items: flex-start;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 8px 0;
+}
+
+.menu-rating-summary,
+.menu-rating-status {
+    color: #555;
+    font: 0.85rem Arial, sans-serif;
+}
+
+.menu-rating-stars {
+    display: flex;
+    gap: 3px;
+}
+
+.menu-rating-star {
+    background: transparent;
+    border: 0;
+    color: #aaa;
+    cursor: pointer;
+    font-size: 1.3rem;
+    line-height: 1;
+    padding: 2px;
+}
+
+.menu-rating-star.selected,
+.menu-rating-star:hover,
+.menu-rating-star:focus-visible {
+    color: #e49b00;
+}
+
+.menu-rating-star:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+.menu-rating-status a {
+    color: #185abc;
+}

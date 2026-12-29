@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu</title>
+    <link rel="stylesheet" href="menu.css">
+    <link rel="stylesheet" href="menu-ratings.css">
+    <style>
+        /* Cart sidebar styles */
+        #cart-container {
+            position: fixed;
+            right: 20px;
+            top: 100px;
+            width: 320px;
+            max-height: 70vh;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+            overflow-y: auto;
+            z-index: 9999;
+            padding: 10px;
+            display: none;
+        }
+
+        .cart-card {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-card img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 6px
+        }
+
+        .cart-card .meta {
+            flex: 1
+        }
+
+        .cart-card .meta .name {
+            font-weight: 600;
+            margin-bottom: 4px
+        }
+
+        .cart-card .meta .price {
+            color: #333;
+            margin-bottom: 6px
+        }
+
+        .cart-card .meta .details {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 6px
+        }
+
+        .cart-card .meta .total-price {
+            font-weight: 700;
+            margin-bottom: 6px
+        }
+
+        .cart-card .meta .add-to-cart-btn {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 6px 10px;
+            border: 1px solid #2a7ae2;
+            background: #2a7ae2;
+            color: #fff;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .cart-card.removing {
+            transform: scale(1.06);
+            opacity: 0;
+            transition: transform 0.22s ease, opacity 0.22s ease
+        }
+
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px
+        }
+
+        .qty-controls button {
+            padding: 4px 8px;
+            border: 1px solid #ccc;
+            background: #fafafa;
+            cursor: pointer;
+            border-radius: 4px
+        }
+
+        .qty-controls .qty {
+            min-width: 26px;
+            text-align: center
+        }
+
+        .cart-card .close-btn {
+            background: transparent;
+            border: 0;
+            font-size: 18px;
+            cursor: pointer;
+            color: #666
+        }
+
+        .cart-footer {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #ddd;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cart-total-label {
+            color: #555;
+        }
+
+        .cart-summary {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cart-grand-total {
+            font-size: 16px;
+            color: #222;
+        }
+
+        .cart-payment-btn {
+            padding: 6px 12px;
+            border: 1px solid #198754;
+            background: #198754;
+            color: #fff;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- header section -->
+    <header>
+        <div class="container">
+            <h1 class="logo">The Golden Spoon</h1>
+        </div>
+        <!-- navbar section -->
+        <nav>
+            <div class="menu_icon"></div>
+
+            <div class="nav_list">
+                <ul>
+                    <li><a href="index.html">🏠 <i>Home</i></a></li>
+                    <li id="accountNav"><a href="login.html">🔐 <i>Login</i></a></li>
+                    <li><a href="menu.html">🍽️ <i>Menu</i></a></li>
+                    <li><a href="gallary.html">🖼️ <i>Gallery</i></a></li>
+                    <li><a href="Resevation.html">📅 <i>Reservation</i></a> </li>
+                    <!-- <li><a href="#">⭐ <i>Our Story</i></a></li> -->
+                    <li><a href="contact.html">📞 <i>Contact Us</i></a> </li>
+
+                </ul>
+            </div>
+
+        </nav>
+
+    </header>
+
+    <div id="cart-container" aria-live="polite"></div>
+    <!-- main menu section -->
+
+    <section class="recipes">
+        <h2>
+            <div class="punchline">Fast and yummy. Good for your tummy</div>
+        </h2>
+        <div class="section" id="pizza">
+            <h2>Pizza section</h2>
+        </div>
+        <div class="recipe-container">
+            <div class="card" id="veg-pizza" data-price="8.99">
+                <img src="veg-pizza.jpg" alt="#">
+                <h3>Veg-Pizza</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card" id="margharita" data-price="9.99">
+                <img src="margharita-pizza.jpg" alt="#">
+                <h3>Margharita</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card" id="italian-pizza" data-price="10.99">
+                <img src="italian-pizza.jpg" alt="#">
+                <h3>Italian Pizza</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card" id="meat-pizza" data-price="11.99">
+                <img src="meat-pizza.jpg" alt="#">
+                <h3>Meat Pizza</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <!-- <div class="card">
+                <img src="img05.jpg" alt="#">
+                <h3>Pesto Tortellini Salad</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card">
+                <img src="img06.jpg" alt="#">
+                <h3>Refried Bean Stuffed Pastry</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card">
+                <img src="img07.jpg" alt="#">
+                <h3>Ricotta Hot Dip </h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card">
+                <img src="img08.jpg" alt="#">
+                <h3>Raasted HArisaa Couliflower Stew </h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div> -->
+        </div>
+        <div class="section" id="pasta">
+            <h2>Pasta section</h2>
+        </div>
+        <div class="recipe-container">
+            <div class="card" id="Penne" data-price="7.50">
+                <img src="P1.jpg" alt="#">
+                <h3>Penne – Tube-shaped pasta</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card" id="Macaroni" data-price="6.50">
+                <img src="P2.jpg" alt="#">
+                <h3>Macaroni – Small curved tubes</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card" id="Fusilli" data-price="7.00">
+                <img src="P3.jpg" alt="#">
+                <h3>Fusilli – Spiral-shaped pasta</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card" id="Rigatoni" data-price="8.00">
+                <img src="P4.jpg" alt="#">
+                <h3>Rigatoni (Large tube pasta)</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <!-- <div class="card">
+                <img src="img05.jpg" alt="#">
+                <h3>Pesto Tortellini Salad</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card">
+                <img src="img06.jpg" alt="#">
+                <h3>Refried Bean Stuffed Pastry</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card">
+                <img src="img07.jpg" alt="#">
+                <h3>Ricotta Hot Dip </h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card">
+                <img src="img08.jpg" alt="#">
+                <h3>Raasted HArisaa Couliflower Stew </h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div> -->
+        </div>
+        <div class="section" id="burger">
+            <h2>Burger & Sandwich section</h2>
+        </div>
+        <div class="recipe-container">
+            <div class="card" id="Aloo Tikki Burger" data-price="4.50">
+                <img src="B1.jpg" alt="#">
+                <h3>Aloo Tikki Burger</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card" id="Veg Burger" data-price="4.00">
+                <img src="B2.jpg" alt="#">
+                <h3>Veg Burger</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card" id="Cheese Sandwich" data-price="3.50">
+                <img src="S1.jpg" alt="#">
+                <h3>Cheese Sandwich</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card" id="Paneer Sandwich" data-price="4.50">
+                <img src="S2.jpg" alt="#">
+                <h3>Paneer Sandwich</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <!-- <div class="card">
+                <img src="img05.jpg" alt="#">
+                <h3>Pesto Tortellini Salad</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card">
+                <img src="img06.jpg" alt="#">
+                <h3>Refried Bean Stuffed Pastry</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card">
+                <img src="img07.jpg" alt="#">
+                <h3>Ricotta Hot Dip </h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card">
+                <img src="img08.jpg" alt="#">
+                <h3>Raasted HArisaa Couliflower Stew </h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div> -->
+        </div>
+        <div class="   section" id="thali">
+            <h2>Thali section</h2>
+        </div>
+        <div class="recipe-container">
+            <div class="card" id="Gujarati Thali" data-price="12.00">
+                <img src="T1.jpg" alt="#">
+                <h3>Gujarati Thali</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card" id="Rajasthani Thali" data-price="13.00">
+                <img src="T2.jpg" alt="#">
+                <h3>Rajasthani Thali</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card" id="South Indian Thali" data-price="11.00">
+                <img src="T3.jpg" alt="#">
+                <h3>South Indian Thali</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card" id="Punjabi Thali" data-price="12.50">
+                <img src="T4.jpg" alt="#">
+                <h3>Punjabi Thali</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <!-- <div class="card">
+                <img src="img05.jpg" alt="#">
+                <h3>Pesto Tortellini Salad</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card">
+                <img src="img06.jpg" alt="#">
+                <h3>Refried Bean Stuffed Pastry</h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card">
+                <img src="img07.jpg" alt="#">
+                <h3>Ricotta Hot Dip </h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div>
+            <div class="card">
+                <img src="img08.jpg" alt="#">
+                <h3>Raasted HArisaa Couliflower Stew </h3>
+                <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                <a href="#">Order Now</a>
+            </div> -->
+        </div>
+    </section>
+    <script>
+        async function loadDatabaseMenu() {
+            const response = await fetch('menu-api.php', { cache: 'no-store' });
+            const payload = await response.json();
+            if (!response.ok || !payload.success) throw new Error(payload.message || 'Unable to load menu');
+
+            const recipesSection = document.querySelector('.recipes');
+            const containers = new Map();
+            recipesSection.querySelectorAll('.section').forEach((heading) => {
+                containers.set(heading.id, heading.nextElementSibling);
+            });
+
+            payload.categories.forEach((category) => {
+                if (containers.has(category.id)) return;
+                const heading = document.createElement('div');
+                heading.className = 'section';
+                heading.id = category.id;
+                heading.dataset.category = category.id;
+                const title = document.createElement('h2');
+                title.textContent = `${category.name} section`;
+                heading.appendChild(title);
+                const container = document.createElement('div');
+                container.className = 'recipe-container';
+                recipesSection.append(heading, container);
+                containers.set(category.id, container);
+            });
+
+            const availableIds = new Set(payload.items.map((item) => item.id));
+            recipesSection.querySelectorAll('.card').forEach((card) => {
+                if (!availableIds.has(card.id)) card.remove();
+            });
+
+            payload.items.forEach((item) => {
+                const container = containers.get(item.category_id);
+                if (!container) return;
+                let card = document.getElementById(item.id);
+                if (!card) {
+                    card = document.createElement('div');
+                    card.className = 'card';
+                    card.id = item.id;
+                    const title = document.createElement('h3');
+                    const details = document.createElement('p');
+                    details.textContent = 'Freshly prepared at The Golden Spoon.';
+                    const order = document.createElement('a');
+                    order.href = '#';
+                    order.textContent = 'Order Now';
+                    card.append(title, details, order);
+                    container.appendChild(card);
+                } else if (card.parentElement !== container) {
+                    container.appendChild(card);
+                }
+                card.dataset.price = item.price;
+                card.querySelector('h3').textContent = item.name;
+                let price = card.querySelector('.menu-item-price');
+                if (!price) {
+                    price = document.createElement('p');
+                    price.className = 'menu-item-price';
+                    card.insertBefore(price, card.querySelector('a'));
+                }
+                price.textContent = `₹${Number(item.price).toFixed(2)}`;
+                let image = card.querySelector('img');
+                if (item.image) {
+                    if (!image) {
+                        image = document.createElement('img');
+                        card.insertBefore(image, card.firstChild);
+                    }
+                    image.src = item.image;
+                    image.alt = item.name;
+                } else if (image) {
+                    image.remove();
+                }
+            });
+            window.dispatchEvent(new CustomEvent('database-menu-loaded', { detail: payload }));
+        }
+
+        loadDatabaseMenu().catch((error) => {
+            console.error('Menu load failed:', error);
+            document.querySelectorAll('.recipes .card').forEach((card) => card.remove());
+            const message = document.createElement('p');
+            message.className = 'menu-load-error';
+            message.setAttribute('role', 'alert');
+            message.textContent = `Menu could not be loaded: ${error.message}`;
+            document.querySelector('.recipes').prepend(message);
+        });
+
+        const params = new URLSearchParams(window.location.search);
+        const query = params.get('search')?.trim().toLowerCase();
+
+        if (query) {
+            const menuItemMap = {
+                'veg-pizza': 'veg-pizza',
+                'veg pizza': 'veg-pizza',
+                'vegetable pizza': 'veg-pizza',
+                'margharita': 'margharita',
+                'margherita': 'margharita',
+                'italian pizza': 'italian-pizza',
+                'meat pizza': 'meat-pizza'
+            };
+
+            const matchedKey = Object.keys(menuItemMap).find(key => key === query || query.includes(key) || key.includes(query));
+            const anchorId = matchedKey ? menuItemMap[matchedKey] : null;
+
+            if (anchorId) {
+                const target = document.getElementById(anchorId);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    target.classList.add('highlight-search');
+                }
+            }
+        }
+    </script>
+    <script>
+        // Cart behavior: clicking "Order Now" creates a card in the cart sidebar
+        const cartContainer = document.getElementById('cart-container');
+
+        function formatPrice(p) {
+            return '₹' + Number(p).toFixed(2);
+        }
+
+        function showCart() {
+            cartContainer.style.display = 'block';
+        }
+
+        function updateTotalForCard(el, unitPrice) {
+            const qty = Number(el.querySelector('.qty').textContent || 0);
+            const totalEl = el.querySelector('.total-price');
+            if (totalEl) totalEl.textContent = formatPrice(unitPrice * qty);
+        }
+
+        function getCartFooter() {
+            let footer = cartContainer.querySelector('.cart-footer');
+            if (!footer) {
+                footer = document.createElement('div');
+                footer.className = 'cart-footer';
+                footer.innerHTML = `
+                    <div class="cart-total-label">Total</div>
+                    <div class="cart-summary">
+                        <div class="cart-grand-total">₹0.00</div>
+                        <button class="cart-payment-btn" type="button">Pay</button>
+                    </div>
+                `;
+                cartContainer.appendChild(footer);
+            }
+            return footer;
+        }
+
+        function updateCartSummary() {
+            const cards = Array.from(cartContainer.querySelectorAll('.cart-card'));
+            const total = cards.reduce((sum, el) => {
+                const unitPrice = Number(el.querySelector('.price')?.textContent.replace(/[^0-9\.]/g, '') || 0);
+                const qty = Number(el.querySelector('.qty')?.textContent || 0);
+                return sum + unitPrice * qty;
+            }, 0);
+            const footer = getCartFooter();
+            footer.querySelector('.cart-grand-total').textContent = formatPrice(total);
+        }
+
+        function removeCartCard(el) {
+            if (!el) return;
+            el.classList.add('removing');
+            setTimeout(() => {
+                if (el.parentNode) el.parentNode.removeChild(el);
+                if (!cartContainer.querySelector('.cart-card')) {
+                    cartContainer.style.display = 'none';
+                }
+                updateCartSummary();
+            }, 260);
+        }
+
+        function addToCartFromCard(card) {
+            const rawId = card.id || card.getAttribute('data-id') || (card.querySelector('h3') ? card.querySelector('h3').textContent : '') || Math.random();
+            const key = String(rawId).trim();
+            const name = card.querySelector('h3') ? card.querySelector('h3').textContent.trim() : key;
+            const img = card.querySelector('img') ? card.querySelector('img').getAttribute('src') : '';
+            const unitPrice = Number(card.getAttribute('data-price') || card.dataset.price || '0');
+            const details = card.querySelector('p') ? card.querySelector('p').textContent.trim() : '';
+
+            let existing = cartContainer.querySelector(`.cart-card[data-key="${CSS.escape(key)}"]`);
+            if (existing) {
+                const qtyEl = existing.querySelector('.qty');
+                qtyEl.textContent = Number(qtyEl.textContent) + 1;
+                updateTotalForCard(existing, unitPrice);
+                updateCartSummary();
+                return;
+            }
+
+            const el = document.createElement('div');
+            el.className = 'cart-card';
+            el.setAttribute('data-key', key);
+
+            el.innerHTML = `
+                <img src="${img}" alt="${name}">
+                <div class="meta">
+                    <div class="name">${name}</div>
+                    <div class="details">${details}</div>
+                    <div class="price">Unit: ${formatPrice(unitPrice)}</div>
+                    <div class="total-price">${formatPrice(unitPrice)}</div>
+                    <div class="qty-controls">
+                        <button class="dec">-</button>
+                        <span class="qty">1</span>
+                        <button class="inc">+</button>
+                    </div>
+                    <button class="add-to-cart-btn" type="button">Add to Cart</button>
+                </div>
+                <button class="close-btn" aria-label="Remove">×</button>
+            `;
+
+            const footer = cartContainer.querySelector('.cart-footer');
+            if (footer) {
+                cartContainer.insertBefore(el, footer);
+            } else {
+                cartContainer.appendChild(el);
+            }
+            showCart();
+            updateCartSummary();
+        }
+
+        cartContainer.addEventListener('click', (event) => {
+            const button = event.target.closest('button');
+            if (!button) return;
+
+            if (button.classList.contains('cart-payment-btn')) {
+                const items = Array.from(cartContainer.querySelectorAll('.cart-card')).map((card) => {
+                    const unitPrice = Number(card.querySelector('.price')?.textContent.replace(/[^0-9.]/g, '') || 0);
+                    const quantity = Number(card.querySelector('.qty')?.textContent || 0);
+                    return {
+                        id: card.dataset.key,
+                        name: card.querySelector('.name')?.textContent.trim() || card.dataset.key,
+                        unit_price: unitPrice,
+                        quantity
+                    };
+                });
+                const total = items.reduce((sum, item) => sum + item.unit_price * item.quantity, 0);
+                sessionStorage.setItem('goldenSpoonOrder', JSON.stringify({ items, total }));
+                window.location.href = `payment.html?total=${encodeURIComponent(total)}`;
+                return;
+            }
+
+            const card = button.closest('.cart-card');
+            if (!card) return;
+
+            const unitPrice = Number(card.querySelector('.price')?.textContent.replace(/[^0-9\.]/g, '') || 0);
+            const qtyEl = card.querySelector('.qty');
+
+            if (button.classList.contains('close-btn')) {
+                removeCartCard(card);
+                return;
+            }
+
+            if (button.classList.contains('add-to-cart-btn') || button.classList.contains('inc')) {
+                qtyEl.textContent = Number(qtyEl.textContent) + 1;
+                updateTotalForCard(card, unitPrice);
+                updateCartSummary();
+                return;
+            }
+
+            if (button.classList.contains('dec')) {
+                const q = Number(qtyEl.textContent) - 1;
+                if (q <= 0) {
+                    removeCartCard(card);
+                } else {
+                    qtyEl.textContent = q;
+                    updateTotalForCard(card, unitPrice);
+                    updateCartSummary();
+                }
+            }
+        });
+
+        document.querySelectorAll('.card').forEach(card => {
+            const orderLink = Array.from(card.querySelectorAll('a')).find(a => /order now/i.test(a.textContent));
+            if (orderLink) {
+                orderLink.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    addToCartFromCard(card);
+                });
+            }
+        });
+    </script>
+    <script src="menu-ratings.js"></script>
+    <script src="account-nav.js"></script>
+    <script src="chatbot-widget.js"></script>
+</body>
+
+</html>
