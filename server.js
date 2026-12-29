@@ -1,42 +1,34 @@
+require('dotenv').config();
 const express = require('express');
-const path = require('path');
-const mysql = require('mysql2/promise');
+const cors = require('cors');
+
+const authRoutes = require('./routes/auth');
+const customerRoutes = require('./routes/customers');
+const productRoutes = require('./routes/products');
+const invoiceRoutes = require('./routes/invoices');
+const paymentRoutes = require('./routes/payments');
+const reportRoutes = require('./routes/reports');
 
 const app = express();
+app.use(cors());
 app.use(express.json());
-app.use((req, res, next) => {
-  if (path.extname(req.path).toLowerCase() === '.php') {
-    return res.sendStatus(404);
-  }
-  next();
-});
-app.use(express.static(path.join(__dirname)));
 
-const pool = mysql.createPool({
-  host: process.env.DB_HOST || 'localhost',
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'restaurant',
-  waitForConnections: true,
-  connectionLimit: 10
-});
+app.get('/health', (req, res) => res.json({ status: 'ok' }));
 
-app.post('/api/reservation', (req, res) => {
-  const { name, email, phone, members, time, type, requests } = req.body;
+app.use('/api/auth', authRoutes);
+app.use('/api/customers', customerRoutes);
+app.use('/api/products', productRoutes);
+app.use('/api/invoices', invoiceRoutes);
+app.use('/api', paymentRoutes); // exposes /api/invoices/:id/payments and /api/payments/:id
+app.use('/api/reports', reportRoutes);
 
-  pool.execute(
-    `INSERT INTO reservations (name, email, phone, members, time, type, requests)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [name, email, phone, members, time, type, requests || null]
-  )
-    .then(() => res.json({ success: true, message: 'Reservation saved' }))
-    .catch((error) => {
-      console.error('Reservation database error:', error.message);
-      res.status(500).json({ success: false, message: 'Reservation save nahi hui' });
-    });
+// Central error handler (catches anything thrown synchronously in route handlers)
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ error: 'Internal server error' });
 });
 
-const port = process.env.PORT || 3000;
-app.listen(port, () => {
-  console.log(`Server running on http://localhost:${port}`);
+const PORT = process.env.PORT || 4000;
+app.listen(PORT, () => {
+  console.log(`Billing system API running on http://localhost:${PORT}`);
 });
